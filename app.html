@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sigma Tools</title>
+<meta name="description" content="Sigma Tools : mots de passe, compteur de texte, calculatrice, QR code et coffre. Gratuit, installable, fonctionne hors ligne.">
+<meta name="theme-color" content="#3b4cca">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sigma Tools">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--mute:#5d6b86;--line:#d6dce8;--acc:#3b4cca;--onacc:#fff;--hi:#f2a541;--ok:#1f9d63;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151f;--card:#1b2030;--ink:#e8ecf8;--mute:#98a3bf;--line:#2e3550;--acc:#8e9bff;--onacc:#12151f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151f;--card:#1b2030;--ink:#e8ecf8;--mute:#98a3bf;--line:#2e3550;--acc:#8e9bff;--onacc:#12151f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Trebuchet MS",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-size:34px;font-weight:700;flex:none}
+h1{margin:0;font-size:1.7rem;line-height:1.1}
+.sub{margin:0;color:var(--mute)}
+.grow{flex:1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.icon{border:1px solid var(--line);background:var(--card);border-radius:12px;width:44px;height:44px;font-size:20px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:18px 0 14px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+nav button{flex:1;white-space:nowrap;border:0;background:none;padding:10px 14px;border-radius:12px;color:var(--mute);font-weight:600}
+nav button[aria-selected="true"]{background:var(--acc);color:var(--onacc)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+section.on{display:block}
+h2{margin:0 0 4px;font-size:1.25rem}
+.hint{margin:0 0 16px;color:var(--mute);font-size:.95rem}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.out{display:flex;gap:8px}
+.out input,textarea,.field{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+textarea{min-height:150px;resize:vertical;font-family:inherit}
+.btn{border:0;background:var(--acc);color:var(--onacc);padding:12px 18px;border-radius:12px;font-weight:700}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:inline-flex;align-items:center;gap:8px;margin:6px 16px 6px 0;font-weight:500}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--hi);transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--bg);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:1.6rem;line-height:1.2}
+.stat span{color:var(--mute);font-size:.9rem}
+.screen{background:var(--bg);border-radius:14px;padding:12px 16px;text-align:right;margin-bottom:12px;min-height:84px}
+.screen small{display:block;color:var(--mute);min-height:1.5em;overflow-wrap:anywhere}
+.screen b{font-size:2rem;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 0;font-size:1.2rem;font-weight:600}
+.keys .op{background:var(--bg);color:var(--acc)}
+.keys .eq{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.qrbox{display:grid;place-items:center;margin-top:16px}
+canvas{max-width:100%;height:auto;image-rendering:pixelated;border-radius:8px;border:8px solid #fff}
+.msg{min-height:1.5em;margin:8px 0 0;color:var(--mute);font-size:.95rem}
+footer{margin-top:18px;text-align:center;color:var(--mute);font-size:.9rem}
+[hidden]{display:none!important}
+.entry{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:10px}
+.entry h3{margin:0;font-size:1.05rem}
+.entry a{color:var(--acc);overflow-wrap:anywhere;font-size:.95rem}
+.entry .line{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.entry .line span{flex:1;min-width:120px;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+.sm{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:.9rem;font-weight:600}
+.sm.del{color:#c0392b}
+.add{display:grid;gap:8px;margin:14px 0;padding:14px;border:1px dashed var(--line);border-radius:14px}
+.add .field{font-family:inherit}
+header{flex-wrap:wrap}
+nav a{flex:1;white-space:nowrap;text-align:center;text-decoration:none;padding:10px 14px;border-radius:12px;color:var(--acc);font-weight:700;border:1px solid var(--acc)}
+.btn.sm2{padding:8px 14px}
+footer a{color:var(--acc);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" aria-hidden="true">Σ</div>
+  <div class="grow"><h1>Sigma Tools</h1><p class="sub">Tes outils informatiques, réunis au même endroit.</p></div>
+  <button class="btn sm2" id="install" hidden>Installer</button>
+  <button class="icon" id="theme" aria-label="Changer de thème">🌙</button>
+</header>
+
+<nav role="tablist" aria-label="Outils">
+  <button role="tab" aria-selected="true" data-t="pw">Mots de passe</button>
+  <button role="tab" aria-selected="false" data-t="tx">Texte</button>
+  <button role="tab" aria-selected="false" data-t="calc">Calculatrice</button>
+  <button role="tab" aria-selected="false" data-t="qr">QR code</button>
+  <button role="tab" aria-selected="false" data-t="vault">Coffre</button>
+  <a href="https://sigma-chat2.onrender.com" target="_blank" rel="noopener noreferrer" id="chatLink">Sigma Chat ↗</a>
+</nav>
+
+<section id="pw" class="on">
+  <h2>Générateur de mots de passe</h2>
+  <p class="hint">Créé dans ton navigateur : rien n'est envoyé ni enregistré.</p>
+  <div class="out"><input id="pwOut" readonly aria-label="Mot de passe généré"><button class="btn" id="pwCopy">Copier</button></div>
+  <div class="bar" aria-hidden="true"><i id="pwBar"></i></div>
+  <p class="msg" id="pwMsg"></p>
+  <label for="pwLen">Longueur : <span id="pwLenV">16</span></label>
+  <input type="range" id="pwLen" min="6" max="64" value="16">
+  <div>
+    <label class="chk"><input type="checkbox" id="cLo" checked>minuscules</label>
+    <label class="chk"><input type="checkbox" id="cUp" checked>MAJUSCULES</label>
+    <label class="chk"><input type="checkbox" id="cNu" checked>chiffres</label>
+    <label class="chk"><input type="checkbox" id="cSy" checked>symboles</label>
+  </div>
+  <p><button class="btn alt" id="pwGen">Générer un autre</button></p>
+</section>
+
+<section id="tx">
+  <h2>Compteur de texte</h2>
+  <p class="hint">Colle ou écris ton texte, les chiffres se mettent à jour seuls.</p>
+  <textarea id="txIn" aria-label="Texte à analyser" placeholder="Écris ici…"></textarea>
+  <div class="stats">
+    <div class="stat"><b id="sW">0</b><span>mots</span></div>
+    <div class="stat"><b id="sC">0</b><span>caractères</span></div>
+    <div class="stat"><b id="sN">0</b><span>sans les espaces</span></div>
+    <div class="stat"><b id="sS">0</b><span>phrases</span></div>
+    <div class="stat"><b id="sP">0</b><span>paragraphes</span></div>
+    <div class="stat"><b id="sR">0 s</b><span>de lecture</span></div>
+  </div>
+</section>
+
+<section id="calc">
+  <h2>Calculatrice</h2>
+  <p class="hint">Clavier accepté : chiffres, + − × ÷, Entrée pour calculer.</p>
+  <div class="screen"><small id="cExp"></small><b id="cRes">0</b></div>
+  <div class="keys" id="keys"></div>
+</section>
+
+<section id="qr">
+  <h2>Générateur de QR code</h2>
+  <p class="hint">Lien, texte ou numéro (jusqu'à environ 270 caractères). Fonctionne hors ligne.</p>
+  <label for="qrIn">Contenu du QR code</label>
+  <input class="field" id="qrIn" value="https://" autocomplete="off" style="font-family:inherit">
+  <p class="msg" id="qrMsg"></p>
+  <div class="qrbox"><canvas id="qrCv" width="240" height="240"></canvas></div>
+  <p class="row" style="justify-content:center"><button class="btn" id="qrDl">Télécharger en PNG</button></p>
+</section>
+
+<section id="vault">
+  <h2>Coffre de mots de passe</h2>
+  <p class="hint">Chaque mot de passe est enregistré avec son lien. Tout est chiffré sur cet appareil par ton mot de passe maître, qui n'est jamais enregistré.</p>
+  <div id="vLock">
+    <label for="vMaster" id="vMasterL">Mot de passe maître</label>
+    <input class="field" type="password" id="vMaster" autocomplete="off" style="font-family:inherit">
+    <input class="field" type="password" id="vMaster2" autocomplete="off" placeholder="Confirme le mot de passe maître" style="font-family:inherit;margin-top:8px" hidden>
+    <p class="msg" id="vMsg"></p>
+    <p><button class="btn" id="vGo">Déverrouiller</button></p>
+    <p class="hint">Si tu oublies le mot de passe maître, le coffre ne peut pas être récupéré.</p>
+  </div>
+  <div id="vMain" hidden>
+    <div class="row">
+      <input class="field" id="vSearch" placeholder="Rechercher un compte" aria-label="Rechercher" style="flex:1;min-width:150px;font-family:inherit">
+      <button class="btn alt" id="vLockBtn">Verrouiller</button>
+    </div>
+    <div class="add">
+      <b>Ajouter un mot de passe</b>
+      <input class="field" id="vName" placeholder="Nom du compte (ex. Instagram)" aria-label="Nom du compte">
+      <input class="field" id="vUrl" placeholder="Lien (ex. instagram.com)" aria-label="Lien" inputmode="url" autocapitalize="off">
+      <input class="field" id="vUser" placeholder="Identifiant ou e-mail" aria-label="Identifiant" autocapitalize="off">
+      <div class="out"><input class="field" id="vPw" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="off" autocapitalize="off"><button class="btn alt" id="vGen">Générer</button></div>
+      <p class="msg" id="vAddMsg"></p>
+      <div><button class="btn" id="vAdd">Enregistrer</button></div>
+    </div>
+    <div id="vList"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn alt" id="vExp">Exporter une sauvegarde</button>
+      <button class="btn alt" id="vImpB">Importer</button>
+      <input type="file" id="vImp" accept="application/json,.json" hidden>
+    </div>
+    <p class="hint" style="margin-top:8px">Le coffre est gardé dans ce navigateur : vider les données du navigateur l'efface. Exporte une sauvegarde de temps en temps (elle reste chiffrée). Importer remplace le coffre actuel.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Sigma Tools · gratuit · fonctionne sans connexion · <a href="index.html">Accueil</a></p>
+  <p><a href="https://sigma-chat2.onrender.com" target="_blank" rel="noopener noreferrer">Ouvrir Sigma Chat ↗</a><br>
+  <small>Sigma Chat a besoin d'internet et peut mettre un moment à démarrer la première fois.</small></p>
+  <p><small>Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ».</small></p>
+</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ---------- Thème ---------- */
+const root=document.documentElement;
+function applyTheme(t){root.dataset.theme=t;$('theme').textContent=t==='dark'?'☀️':'🌙'}
+let theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+try{theme=localStorage.getItem('sigma-theme')||theme}catch(e){}
+applyTheme(theme);
+$('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme(theme);try{localStorage.setItem('sigma-theme',theme)}catch(e){}};
+
+/* ---------- Navigation ---------- */
+const tabs=[...document.querySelectorAll('nav button')];
+function show(t){
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.t));
+if(['pw','tx','calc','qr','vault'].includes(location.hash.slice(1)))show(location.hash.slice(1));
+
+async function copy(txt,el){
+  try{await navigator.clipboard.writeText(txt)}catch(e){const i=document.createElement('textarea');i.value=txt;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(_){}i.remove()}
+  el.textContent='Copié !';setTimeout(()=>el.textContent='Copier',1400);
+}
+
+/* ---------- Mots de passe ---------- */
+const SETS={cLo:'abcdefghijklmnopqrstuvwxyz',cUp:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',cNu:'0123456789',cSy:'!@#$%^&*()-_=+[]{};:,.?/'};
+function rnd(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n}
+function genPw(){
+  const on=Object.keys(SETS).filter(k=>$(k).checked);
+  if(!on.length){$('pwOut').value='';$('pwMsg').textContent='Coche au moins un type de caractères.';$('pwBar').style.width='0';return}
+  const len=+$('pwLen').value,all=on.map(k=>SETS[k]).join('');
+  let out=on.map(k=>SETS[k][rnd(SETS[k].length)]);
+  while(out.length<len)out.push(all[rnd(all.length)]);
+  for(let i=out.length-1;i>0;i--){const j=rnd(i+1);[out[i],out[j]]=[out[j],out[i]]}
+  out=out.slice(0,len);
+  $('pwOut').value=out.join('');
+  const bits=len*Math.log2(all.length),lvl=bits<50?['Faible',25]:bits<80?['Moyen',55]:bits<110?['Solide',80]:['Très solide',100];
+  $('pwBar').style.width=lvl[1]+'%';$('pwBar').style.background=lvl[1]>=80?'var(--ok)':'var(--hi)';
+  $('pwMsg').textContent='Force : '+lvl[0]+' (~'+Math.round(bits)+' bits)';
+}
+$('pwLen').oninput=()=>{$('pwLenV').textContent=$('pwLen').value;genPw()};
+['cLo','cUp','cNu','cSy'].forEach(k=>$(k).onchange=genPw);
+$('pwGen').onclick=genPw;
+$('pwCopy').onclick=()=>$('pwOut').value&&copy($('pwOut').value,$('pwCopy'));
+genPw();
+
+/* ---------- Compteur de texte ---------- */
+$('txIn').oninput=()=>{
+  const t=$('txIn').value,w=(t.trim().match(/\S+/g)||[]).length;
+  $('sW').textContent=w;
+  $('sC').textContent=[...t].length;
+  $('sN').textContent=[...t.replace(/\s/g,'')].length;
+  $('sS').textContent=(t.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[]).filter(s=>s.trim()).length;
+  $('sP').textContent=t.split(/\n\s*\n|\n/).filter(p=>p.trim()).length;
+  const s=Math.round(w/230*60);
+  $('sR').textContent=s<60?s+' s':Math.round(s/60)+' min';
+};
+
+/* ---------- Calculatrice ---------- */
+let ex='',done=false;
+const KEYS=[['C','op'],['(','op'],[')','op'],['÷','op'],['7'],['8'],['9'],['×','op'],['4'],['5'],['6'],['−','op'],['1'],['2'],['3'],['+','op'],['⌫','op'],['0'],['.'],['=','eq']];
+KEYS.forEach(([k,c])=>{const b=document.createElement('button');b.textContent=k;if(c)b.className=c;b.onclick=()=>press(k);$('keys').appendChild(b)});
+function fmt(n){return Number.isFinite(n)?String(+n.toPrecision(12)):'Erreur'}
+function evalExp(s){
+  const e=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+  if(!/^[0-9+\-*/.()\s]+$/.test(e))return NaN;
+  try{return Function('"use strict";return ('+e+')')()}catch(_){return NaN}
+}
+function press(k){
+  if(k==='C'){ex='';done=false;$('cExp').textContent='';$('cRes').textContent='0';return}
+  if(k==='⌫'){ex=ex.slice(0,-1)}
+  else if(k==='='){
+    if(!ex)return;
+    const r=evalExp(ex);$('cExp').textContent=ex+' =';$('cRes').textContent=fmt(r);
+    ex=Number.isFinite(r)?String(+r.toPrecision(12)):'';done=true;return;
+  }else{
+    if(done&&/[0-9.(]/.test(k))ex='';
+    done=false;
+    if(/[+−×÷]/.test(k)&&/[+−×÷]$/.test(ex))ex=ex.slice(0,-1);
+    ex+=k;
+  }
+  $('cExp').textContent=ex;
+  const r=ex?evalExp(ex.replace(/[+−×÷.(]+$/,'')):0;
+  $('cRes').textContent=ex&&Number.isFinite(r)?fmt(r):(ex?$('cRes').textContent:'0');
+}
+document.addEventListener('keydown',e=>{
+  if(!$('calc').classList.contains('on')||e.target.matches('input,textarea'))return;
+  const m={'*':'×','/':'÷','-':'−',Enter:'=','=':'=',Backspace:'⌫',Escape:'C'};
+  const k=m[e.key]||e.key;
+  if(/^[0-9.+()]$/.test(k)||['×','÷','−','=','⌫','C'].includes(k)){e.preventDefault();press(k)}
+});
+
+/* ---------- QR code (encodeur intégré, mode octets, niveau L, versions 1 à 10) ---------- */
+const ECC=[7,10,15,20,26,18,20,24,30,18],NB=[1,1,1,1,1,2,2,2,2,4];
+function rawCw(v){let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r>>3}
+function gmul(x,y){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>7)*0x11d);z^=((y>>i)&1)*x}return z}
+function rs(data,n){
+  let d=Array(n).fill(0);d[n-1]=1;let root=1;
+  for(let i=0;i<n;i++){for(let j=0;j<n;j++){d[j]=gmul(d[j],root);if(j+1<n)d[j]^=d[j+1]}root=gmul(root,2)}
+  const r=Array(n).fill(0);
+  for(const b of data){const f=b^r.shift();r.push(0);d.forEach((c,i)=>r[i]^=gmul(c,f))}
+  return r;
+}
+function makeQR(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  let v=1;
+  for(;v<=10;v++){if(4+(v<10?8:16)+bytes.length*8<=(rawCw(v)-ECC[v-1]*NB[v-1])*8)break}
+  if(v>10)return null;
+  const eccN=ECC[v-1],nb=NB[v-1],raw=rawCw(v),dcw=raw-eccN*nb;
+  let bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>i)&1)};
+  put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,dcw*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let p=0xec;bits.length<dcw*8;p^=0xec^0x11)put(p,8);
+  const cw=[];for(let i=0;i<bits.length;i+=8)cw.push(parseInt(bits.slice(i,i+8).join(''),2));
+  const nShort=nb-raw%nb,shortLen=Math.floor(raw/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){
+    const dat=cw.slice(k,k+shortLen-eccN+(i<nShort?0:1));k+=dat.length;
+    const e=rs(dat,eccN);if(i<nShort)dat.push(0);blocks.push(dat.concat(e));
+  }
+  const all=[];
+  for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==shortLen-eccN||j>=nShort)all.push(b[i])});
+  const size=v*4+17,m=Array.from({length:size},()=>Array(size).fill(false)),fn=Array.from({length:size},()=>Array(size).fill(false));
+  const set=(x,y,d)=>{m[y][x]=!!d;fn[y][x]=true};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  [[3,3],[size-4,3],[3,size-4]].forEach(([x,y])=>{
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const xx=x+dx,yy=y+dy,dist=Math.max(Math.abs(dx),Math.abs(dy));
+      if(xx>=0&&xx<size&&yy>=0&&yy<size)set(xx,yy,dist!==2&&dist!==4);
+    }
+  });
+  if(v>1){
+    const n=Math.floor(v/7)+2,step=Math.ceil((v*4+4)/(n*2-2))*2,pos=[6];
+    for(let p=size-7;pos.length<n;p-=step)pos.splice(1,0,p);
+    pos.forEach((cy,a)=>pos.forEach((cx,b)=>{
+      if((a===0&&b===0)||(a===0&&b===n-1)||(a===n-1&&b===0))return;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+    }));
+  }
+  const fmtBits=mask=>{
+    const data=(1<<3)|mask;let r=data;
+    for(let i=0;i<10;i++)r=(r<<1)^((r>>9)*0x537);
+    const b=((data<<10)|r)^0x5412,g=i=>(b>>i)&1;
+    for(let i=0;i<=5;i++)set(8,i,g(i));
+    set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));
+    for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,g(i));
+    for(let i=8;i<15;i++)set(8,size-15+i,g(i));
+    set(8,size-8,true);
+  };
+  fmtBits(0);
+  if(v>=7){
+    let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>11)*0x1f25);
+    const b=(v<<12)|r;
+    for(let i=0;i<18;i++){const a=size-11+i%3,c=Math.floor(i/3),bit=(b>>i)&1;set(a,c,bit);set(c,a,bit)}
+  }
+  let i=0;const total=all.length*8;
+  for(let right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(let vert=0;vert<size;vert++)for(let j=0;j<2;j++){
+      const x=right-j,y=((right+1)&2)===0?size-1-vert:vert;
+      if(!fn[y][x]&&i<total){m[y][x]=((all[i>>3]>>(7-(i&7)))&1)===1;i++}
+    }
+  }
+  const cond=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const mask=k=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!fn[y][x]&&cond[k](x,y))m[y][x]=!m[y][x]};
+  const penalty=()=>{
+    let p=0;
+    for(let a=0;a<size;a++)for(const row of [true,false]){
+      let run=1;
+      for(let b=1;b<size;b++){
+        const cur=row?m[a][b]:m[b][a],prev=row?m[a][b-1]:m[b-1][a];
+        if(cur===prev){run++;if(run===5)p+=3;else if(run>5)p++}else run=1;
+      }
+    }
+    for(let y=0;y<size-1;y++)for(let x=0;x<size-1;x++)if(m[y][x]===m[y][x+1]&&m[y][x]===m[y+1][x]&&m[y][x]===m[y+1][x+1])p+=3;
+    return p;
+  };
+  let best=0,bp=1e9;
+  for(let k=0;k<8;k++){mask(k);fmtBits(k);const p=penalty();if(p<bp){bp=p;best=k}mask(k)}
+  mask(best);fmtBits(best);
+  return m;
+}
+function drawQR(){
+  const t=$('qrIn').value,cv=$('qrCv'),ctx=cv.getContext('2d');
+  if(!t.trim()){ctx.clearRect(0,0,cv.width,cv.height);$('qrMsg').textContent='Saisis un lien ou un texte.';return}
+  const m=makeQR(t);
+  if(!m){$('qrMsg').textContent='Texte trop long : raccourcis-le (environ 270 caractères maximum).';return}
+  $('qrMsg').textContent='';
+  const q=4,n=m.length+q*2,sc=Math.max(4,Math.floor(480/n));
+  cv.width=cv.height=n*sc;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#000';
+  m.forEach((r,y)=>r.forEach((d,x)=>{if(d)ctx.fillRect((x+q)*sc,(y+q)*sc,sc,sc)}));
+  cv.style.width=Math.min(280,cv.width)+'px';
+}
+$('qrIn').oninput=drawQR;
+$('qrDl').onclick=()=>{
+  if($('qrMsg').textContent)return;
+  const a=document.createElement('a');a.href=$('qrCv').toDataURL('image/png');a.download='sigma-qr.png';a.click();
+};
+drawQR();
+/* ---------- Coffre (chiffrement AES-GCM, clé dérivée par PBKDF2) ---------- */
+const VK='sigma-vault';let vKey=null,vSalt=null,vData=[],vTimer=null;
+const enc=s=>new TextEncoder().encode(s);
+const b64=u=>{let s='';u.forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function vDerive(p,salt){
+  const km=await crypto.subtle.importKey('raw',enc(p),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function vStored(){try{return JSON.parse(localStorage.getItem(VK))}catch(e){return null}}
+async function vSave(){
+  try{
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},vKey,enc(JSON.stringify(vData))));
+    localStorage.setItem(VK,JSON.stringify({s:b64(vSalt),i:b64(iv),d:b64(ct)}));
+    return true;
+  }catch(e){return false}
+}
+function vInit(){
+  const st=vStored();
+  $('vMaster2').hidden=!!st;
+  $('vGo').textContent=st?'Déverrouiller':'Créer le coffre';
+  $('vMasterL').textContent=st?'Mot de passe maître':'Choisis un mot de passe maître (8 caractères minimum)';
+}
+function vLockNow(){
+  vKey=null;vData=[];clearTimeout(vTimer);
+  ['vMaster','vMaster2','vSearch','vName','vUrl','vUser','vPw'].forEach(i=>$(i).value='');
+  $('vList').textContent='';$('vMain').hidden=true;$('vLock').hidden=false;$('vMsg').textContent='';vInit();
+}
+function vTick(){clearTimeout(vTimer);vTimer=setTimeout(()=>{if(vKey){vLockNow();$('vMsg').textContent='Coffre verrouillé après 5 minutes d\'inactivité.'}},300000)}
+$('vault').addEventListener('input',()=>vKey&&vTick());
+$('vault').addEventListener('click',()=>vKey&&vTick());
+$('vGo').onclick=async()=>{
+  const msg=$('vMsg'),p=$('vMaster').value,st=vStored();
+  if(!(window.crypto&&crypto.subtle)){msg.textContent='Ce navigateur ne permet pas le chiffrement ici. Ouvre le fichier dans un navigateur récent.';return}
+  if(!st){
+    if(p.length<8){msg.textContent='Choisis au moins 8 caractères.';return}
+    if(p!==$('vMaster2').value){msg.textContent='Les deux mots de passe ne correspondent pas.';return}
+    msg.textContent='Création…';
+    vSalt=crypto.getRandomValues(new Uint8Array(16));vKey=await vDerive(p,vSalt);vData=[];
+    if(!(await vSave())){vKey=null;msg.textContent='Impossible d\'enregistrer sur cet appareil (stockage bloqué).';return}
+  }else{
+    msg.textContent='Déverrouillage…';
+    try{
+      vSalt=unb64(st.s);const k=await vDerive(p,vSalt);
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(st.i)},k,unb64(st.d));
+      vData=JSON.parse(new TextDecoder().decode(pt));vKey=k;
+    }catch(e){msg.textContent='Mot de passe maître incorrect.';return}
+  }
+  $('vMaster').value=$('vMaster2').value='';msg.textContent='';
+  $('vLock').hidden=true;$('vMain').hidden=false;vRender();vTick();
+};
+$('vMaster').addEventListener('keydown',e=>{if(e.key==='Enter')$('vGo').click()});
+$('vMaster2').addEventListener('keydown',e=>{if(e.key==='Enter')$('vGo').click()});
+$('vLockBtn').onclick=vLockNow;
+function mk(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function vRender(){
+  const q=$('vSearch').value.trim().toLowerCase(),box=$('vList');box.textContent='';
+  const list=vData.filter(x=>!q||(x.name+' '+x.url+' '+x.user).toLowerCase().includes(q));
+  if(!list.length){box.appendChild(mk('p','hint',vData.length?'Aucun résultat.':'Ton coffre est vide. Ajoute un premier mot de passe ci-dessus.'));return}
+  list.forEach(x=>{
+    const c=mk('div','entry');
+    c.appendChild(mk('h3',null,x.name));
+    const a=mk('a',null,x.url);a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';c.appendChild(a);
+    if(x.user){
+      const l=mk('div','line');l.appendChild(mk('span',null,x.user));
+      const b=mk('button','sm','Copier');b.onclick=()=>copy(x.user,b);l.appendChild(b);c.appendChild(l);
+    }
+    const l=mk('div','line'),sp=mk('span',null,'••••••••••');l.appendChild(sp);
+    const sh=mk('button','sm','Voir');
+    sh.onclick=()=>{const hid=sp.textContent.startsWith('•');sp.textContent=hid?x.pw:'••••••••••';sh.textContent=hid?'Masquer':'Voir'};
+    const cp=mk('button','sm','Copier');cp.onclick=()=>copy(x.pw,cp);
+    const dl=mk('button','sm del','Supprimer');
+    dl.onclick=async()=>{
+      if(dl.dataset.ok!=='1'){dl.dataset.ok='1';dl.textContent='Confirmer ?';setTimeout(()=>{dl.dataset.ok='';dl.textContent='Supprimer'},3000);return}
+      vData=vData.filter(y=>y.id!==x.id);await vSave();vRender();
+    };
+    l.append(sh,cp,dl);c.appendChild(l);box.appendChild(c);
+  });
+}
+$('vSearch').oninput=vRender;
+$('vGen').onclick=()=>{
+  const all=Object.values(SETS).join('');let o=Object.values(SETS).map(s=>s[rnd(s.length)]);
+  while(o.length<18)o.push(all[rnd(all.length)]);
+  for(let i=o.length-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}
+  $('vPw').value=o.join('');
+};
+$('vAdd').onclick=async()=>{
+  const m=$('vAddMsg'),name=$('vName').value.trim(),pw=$('vPw').value;let url=$('vUrl').value.trim();
+  if(!name||!url||!pw){m.textContent='Renseigne le nom, le lien et le mot de passe.';return}
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  try{new URL(url)}catch(e){m.textContent='Ce lien n\'est pas valide.';return}
+  vData.unshift({id:Date.now()+'-'+rnd(1e6),name,url,user:$('vUser').value.trim(),pw});
+  if(!(await vSave())){vData.shift();m.textContent='Impossible d\'enregistrer sur cet appareil.';return}
+  ['vName','vUrl','vUser','vPw'].forEach(i=>$(i).value='');
+  m.textContent='Enregistré.';setTimeout(()=>m.textContent='',2000);vRender();
+};
+$('vExp').onclick=()=>{
+  const st=localStorage.getItem(VK);if(!st)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([st],{type:'application/json'}));
+  a.download='sigma-coffre.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('vImpB').onclick=()=>$('vImp').click();
+$('vImp').onchange=async()=>{
+  const f=$('vImp').files[0];$('vImp').value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    if(!(o&&o.s&&o.i&&o.d))throw 0;
+    localStorage.setItem(VK,JSON.stringify({s:o.s,i:o.i,d:o.d}));
+    vLockNow();$('vMsg').textContent='Sauvegarde importée : saisis son mot de passe maître.';
+  }catch(e){$('vAddMsg').textContent='Ce fichier n\'est pas une sauvegarde Sigma valide.'}
+};
+vInit();
+/* ---------- Installation (PWA) et mode hors ligne ---------- */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;$('install').hidden=true};
+window.addEventListener('appinstalled',()=>{$('install').hidden=true});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
